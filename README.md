@@ -37,7 +37,42 @@ To use the plugins in this repository with your Antigravity installation:
 
     Example:
     ```bash
+    mkdir -p ~/.gemini/config/plugins
     ln -s $(pwd)/wjt-coding ~/.gemini/config/plugins/wjt-coding
     ```
 
 3.  Restart your Antigravity instance or reload plugins.
+
+## FAQ & Troubleshooting
+
+### 1. `ln: failed to create symbolic link '...': No such file or directory`
+**Cause:** The target plugins directory (`~/.gemini/config/plugins`) does not exist yet.  
+**Solution:** Ensure the destination directory exists by running `mkdir -p` before creating the symbolic link:
+```bash
+mkdir -p ~/.gemini/config/plugins
+ln -s $(pwd)/wjt-coding ~/.gemini/config/plugins/wjt-coding
+```
+
+### 2. `ln: failed to create symbolic link '...': File exists`
+**Cause:** A symbolic link or folder named `wjt-coding` already exists at `~/.gemini/config/plugins/wjt-coding`.  
+**Solution:** Remove the existing link or directory before re-creating it:
+```bash
+rm -rf ~/.gemini/config/plugins/wjt-coding
+ln -s $(pwd)/wjt-coding ~/.gemini/config/plugins/wjt-coding
+```
+
+### 3. Broken symbolic link target
+**Cause:** The command `ln -s` was executed from outside the repository directory or using a non-existent relative path.  
+**Solution:** Ensure you are in the repository root directory when using `$(pwd)` or specify the full absolute path:
+```bash
+ln -s /path/to/agy_wjt_plugin/wjt-coding ~/.gemini/config/plugins/wjt-coding
+```
+You can inspect the symbolic link target with:
+```bash
+ls -la ~/.gemini/config/plugins/
+```
+
+### 4. Plugin not recognized or loaded by Antigravity
+**Cause:** `plugin.json` is missing or invalid, or Antigravity needs a restart to discover newly installed plugins.  
+**Solution:** Verify that `plugin.json` exists in `~/.gemini/config/plugins/wjt-coding/plugin.json` and reload/restart your Antigravity instance.
+
