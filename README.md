@@ -17,7 +17,8 @@ It is configured in [wjt-coding/plugin.json](wjt-coding/plugin.json).
     1.  Normalizes input from a GitHub issue (`#123` / URL), local spec/URL, or free-text requirement (optionally creating a GitHub issue first via `github-issue-opener`).
     2.  Checks Git working tree hygiene and prepares a clean feature branch.
     3.  Dispatches implementation to `conductor-agent` while keeping changes local.
-    4.  Verifies diffs/tests, commits remaining changes, confirms with the user before pushing to `origin`, and optionally opens a PR via `gh pr create`.
+    4.  Verifies diffs/tests, commits remaining changes, confirms with the user before pushing to `origin`, and optionally opens a PR via `gh pr create` (with optional opt-in PR monitoring).
+    5.  When PR monitoring is opted in for the newly created PR (configurable `monitor_time`, defaulting to `24 hrs`), watches PR reviews, inline threads, collaborator/bot comments, and CI checks via hybrid `gh event listen` + 5-minute polling, delegates actionable fixes to `conductor-agent`, pushes non-force fix commits, replies with commit SHAs, resolves addressed threads, and stops with a Ready-to-Merge report without running `gh pr merge`.
 *   **[conductor-agent](wjt-coding/agents/conductor-agent/agent.json)**: An autonomous engineering orchestrator. It manages the local implementation lifecycle:
     1.  Accepts a GitHub issue (via `conductor-process-github-issue`) or a direct requirement/spec (via `conductor:newTrack` or direct planning).
     2.  Applies initial changes via `conductor:implement`.
