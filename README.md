@@ -12,20 +12,25 @@ It is configured in [wjt-coding/plugin.json](wjt-coding/plugin.json).
 
 #### Agents
 
-*   **[planner-agent](wjt-coding/agents/planner-agent/agent.md)**: An interactive Git/GitHub requirements planner and issue-breakdown agent. It collaborates with the user to clarify goals against the target repository, obtains explicit LGTM on the plan, confirms target repository placement, and invokes `github-issue-opener` to create single or multi-part GitHub issues for `conductor-agent`.
-*   **[conductor-agent](wjt-coding/agents/conductor-agent/agent.json)**: An autonomous engineering orchestrator. It manages the development lifecycle:
-    1.  Processes a GitHub issue using `conductor-process-github-issue`.
+*   **[planner-agent](wjt-coding/agents/planner-agent/agent.md)**: An interactive Git/GitHub requirements planner and issue-breakdown agent. It collaborates with the user to clarify goals against the target repository, obtains explicit LGTM on the plan, confirms target repository placement, and invokes `github-issue-opener` to create single or multi-part GitHub issues for `coordinator-agent` or `conductor-agent`.
+*   **[coordinator-agent](wjt-coding/agents/coordinator-agent/agent.md)**: An autonomous end-to-end Git/GitHub delivery coordinator (`planner-agent` -> `coordinator-agent` -> `conductor-agent` -> `code-refinement-agent`). It:
+    1.  Normalizes input from a GitHub issue (`#123` / URL), local spec/URL, or free-text requirement (optionally creating a GitHub issue first via `github-issue-opener`).
+    2.  Checks Git working tree hygiene and prepares a clean feature branch.
+    3.  Dispatches implementation to `conductor-agent` while keeping changes local.
+    4.  Verifies diffs/tests, commits remaining changes, confirms with the user before pushing to `origin`, and optionally opens a PR via `gh pr create`.
+*   **[conductor-agent](wjt-coding/agents/conductor-agent/agent.json)**: An autonomous engineering orchestrator. It manages the local implementation lifecycle:
+    1.  Accepts a GitHub issue (via `conductor-process-github-issue`) or a direct requirement/spec (via `conductor:newTrack` or direct planning).
     2.  Applies initial changes via `conductor:implement`.
     3.  Runs tests and verifies quality via `conductor:review`.
     4.  Delegates test failures or style violations to `code-refinement-agent`.
-    5.  Repeats the review/refine loop until tests pass.
+    5.  Repeats the review/refine loop until tests pass and keeps changes local (never runs `git push`).
 *   **[code-refinement-agent](wjt-coding/agents/code-refinement-agent/agent.json)**: A tactical code repair specialist. It analyzes review feedback and patches the codebase using `conductor:refine`.
 *   **[sys-agent](wjt-coding/agents/sys-agent/agent.json)**: A helper agent to retrieve system metrics (time, memory, disk space) using the `sys-info` skill.
 
 #### Skills
 
 *   **[github-issue-opener](wjt-coding/skills/github-issue-opener/SKILL.md)**: Classifies requirements, infers GitHub issue title conventions, renders structured descriptions, creates single or multi-part GitHub issues via `gh`, and links sub-issues and blocking dependencies.
-*   **[conductor-process-github-issue](wjt-coding/skills/github-issue-puller/SKILL.md)**: Pulls a GitHub issue's title and body using the `gh` CLI.
+*   **[conductor-process-github-issue](wjt-coding/skills/github-issue-puller/SKILL.md)**: Pulls a GitHub issue's title and body using the `gh` CLI with dynamic repository detection from the working directory, explicit `-R <owner/repo>` or issue URL support, and `gh` availability/auth error handling.
 *   **[publish-package](wjt-coding/skills/publish-package/SKILL.md)**: Automates publishing a Python package (specifically targetted for `financial-stock-agent`) to PyPI. Updates version, builds with `uv`, publishes, commits, and tags the release.
 *   **[sys-info](wjt-coding/skills/sys-info/SKILL.md)**: Helper skill to run system commands (`date`, `free`, `df`) and report metrics.
 
