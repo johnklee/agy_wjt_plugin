@@ -19,14 +19,14 @@ It is configured in [wjt-coding/plugin.json](wjt-coding/plugin.json).
     3.  Dispatches implementation to `conductor-agent` while keeping changes local.
     4.  Verifies diffs/tests, commits remaining changes, confirms with the user before pushing to `origin`, and optionally opens a PR via `gh pr create` (with optional opt-in PR monitoring).
     5.  When PR monitoring is opted in for the newly created PR (configurable `monitor_time`, defaulting to `24 hrs`), watches PR reviews, inline threads, collaborator/bot comments, and CI checks via hybrid `gh event listen` + 5-minute polling, delegates actionable fixes to `conductor-agent`, pushes non-force fix commits, replies with commit SHAs, resolves addressed threads, and stops with a Ready-to-Merge report without running `gh pr merge`.
-*   **[conductor-agent](wjt-coding/agents/conductor-agent/agent.json)**: An autonomous engineering orchestrator. It manages the local implementation lifecycle:
+*   **[conductor-agent](wjt-coding/agents/conductor-agent/agent.md)**: An autonomous engineering orchestrator. It manages the local implementation lifecycle:
     1.  Accepts a GitHub issue (via `conductor-process-github-issue`) or a direct requirement/spec (via `conductor:newTrack` or direct planning).
     2.  Applies initial changes via `conductor:implement`.
     3.  Runs tests and verifies quality via `conductor:review`.
     4.  Delegates test failures or style violations to `code-refinement-agent`.
     5.  Repeats the review/refine loop until tests pass and keeps changes local (never runs `git push`).
-*   **[code-refinement-agent](wjt-coding/agents/code-refinement-agent/agent.json)**: A tactical code repair specialist. It analyzes review feedback and patches the codebase using `conductor:refine`.
-*   **[sys-agent](wjt-coding/agents/sys-agent/agent.json)**: A helper agent to retrieve system metrics (time, memory, disk space) using the `sys-info` skill.
+*   **[code-refinement-agent](wjt-coding/agents/code-refinement-agent/agent.md)**: A tactical code repair specialist. It analyzes review feedback and patches the codebase using `conductor:refine`.
+*   **[sys-agent](wjt-coding/agents/sys-agent/agent.md)**: A helper agent to retrieve system metrics (time, memory, disk space) using the `sys-info` skill.
 
 #### Skills
 
