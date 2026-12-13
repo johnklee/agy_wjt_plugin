@@ -31,19 +31,42 @@ It is configured in [wjt-coding/plugin.json](wjt-coding/plugin.json).
 
 ## Installation & Setup
 
-To use the plugins in this repository with your Antigravity installation:
+### Option 1: Using `install.sh` (Recommended)
 
-1.  Clone this repository.
-2.  Symlink or copy the desired plugin folder (e.g., `wjt-coding`) into your Antigravity plugins directory.
-    *   On Linux/macOS, this is typically located at `~/.gemini/config/plugins/`.
+Run [install.sh](install.sh) from the repository root to install both `wjt-coding` and `conductor`:
 
-    Example:
+1.  Clone this repository and change into its directory:
     ```bash
-    mkdir -p ~/.gemini/config/plugins
-    ln -s $(pwd)/wjt-coding ~/.gemini/config/plugins/wjt-coding
+    git clone <repo-url>
+    cd agy_wjt_plugin
+    ```
+2.  Install both plugins using the local Antigravity / Jetski CLI (`agy`, `jetski-cli`, `jetski`, or `/google/bin/releases/jetski-devs/tools/cli`):
+    ```bash
+    ./install.sh
+    ```
+    Or symlink them directly into `~/.gemini/config/plugins/` instead of copying (useful when developing plugin changes locally):
+    ```bash
+    ./install.sh --symlink
     ```
 
-3.  Restart your Antigravity instance or reload plugins.
+    Available options and environment variables:
+    *   `--symlink`: Symlink plugins into `<gemini-dir>/config/plugins` instead of running `plugin install`.
+    *   `--gemini-dir <dir>`: Override the target Gemini config root (default: `~/.gemini`).
+    *   `-h`, `--help`: Show usage help and exit.
+    *   `AGY_CLI`: Explicit path to the `agy` / `jetski-cli` binary (e.g., `AGY_CLI=/path/to/agy ./install.sh`).
+
+3.  Restart your Antigravity instance or reload plugins if your session is already open.
+
+### Option 2: Manual Symlink
+
+To manually link a single plugin (e.g., `wjt-coding`) into your Antigravity plugins directory (`~/.gemini/config/plugins/` on Linux/macOS):
+
+```bash
+mkdir -p ~/.gemini/config/plugins
+ln -s $(pwd)/wjt-coding ~/.gemini/config/plugins/wjt-coding
+```
+
+Then restart your Antigravity instance or reload plugins.
 
 ## FAQ & Troubleshooting
 
