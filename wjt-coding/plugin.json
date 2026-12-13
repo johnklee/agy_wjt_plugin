@@ -1,10 +1,11 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "wjt-coding",
-  "description": "Github repo agent as developer tools plugin including conductor agent and refinement agent.",
+  "description": "Github repo agent as developer tools plugin including planner agent, conductor agent, and refinement agent.",
   "agents": [
     "agents/code-refinement-agent/agent.json",
     "agents/conductor-agent/agent.json",
+    "agents/planner-agent/agent.md",
     "agents/sys-agent/agent.json"
   ]
 }

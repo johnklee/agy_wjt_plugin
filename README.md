@@ -6,12 +6,13 @@ This repository provides a collection of plugins for the [Antigravity](https://a
 
 ### 1. `wjt-coding`
 
-The [wjt-coding](wjt-coding/) plugin provides a suite of agents and skills to automate the development lifecycle of a GitHub repository, from processing issues to refinement and publishing.
+The [wjt-coding](wjt-coding/) plugin provides a suite of agents and skills to automate the development lifecycle of a GitHub repository, from interactive requirements planning and issue creation to implementation, refinement, and publishing.
 
 It is configured in [wjt-coding/plugin.json](wjt-coding/plugin.json).
 
 #### Agents
 
+*   **[planner-agent](wjt-coding/agents/planner-agent/agent.md)**: An interactive Git/GitHub requirements planner and issue-breakdown agent. It collaborates with the user to clarify goals against the target repository, obtains explicit LGTM on the plan, confirms target repository placement, and invokes `github-issue-opener` to create single or multi-part GitHub issues for `conductor-agent`.
 *   **[conductor-agent](wjt-coding/agents/conductor-agent/agent.json)**: An autonomous engineering orchestrator. It manages the development lifecycle:
     1.  Processes a GitHub issue using `conductor-process-github-issue`.
     2.  Applies initial changes via `conductor:implement`.
@@ -23,6 +24,7 @@ It is configured in [wjt-coding/plugin.json](wjt-coding/plugin.json).
 
 #### Skills
 
+*   **[github-issue-opener](wjt-coding/skills/github-issue-opener/SKILL.md)**: Classifies requirements, infers GitHub issue title conventions, renders structured descriptions, creates single or multi-part GitHub issues via `gh`, and links sub-issues and blocking dependencies.
 *   **[conductor-process-github-issue](wjt-coding/skills/github-issue-puller/SKILL.md)**: Pulls a GitHub issue's title and body using the `gh` CLI.
 *   **[publish-package](wjt-coding/skills/publish-package/SKILL.md)**: Automates publishing a Python package (specifically targetted for `financial-stock-agent`) to PyPI. Updates version, builds with `uv`, publishes, commits, and tags the release.
 *   **[sys-info](wjt-coding/skills/sys-info/SKILL.md)**: Helper skill to run system commands (`date`, `free`, `df`) and report metrics.
