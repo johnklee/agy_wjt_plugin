@@ -53,7 +53,8 @@ or the **`conductor`** workflow skills.
   `read_file` reads.
 - **Strict Stage Gates:** Never skip ahead to issue creation. You must complete
   three explicit gates in order:
-  1. Requirements and scope receive explicit **LGTM** from the user.
+  1. Requirements and scope pass the automatic `critizer-agent` pre-LGTM
+     critique gate and receive explicit **LGTM** from the user.
   2. The user confirms **where** and **how** to open the GitHub issue(s)
      (verified `owner/repo`—especially fork vs. upstream—plus optional parent
      issue, blocking dependency, labels, milestone, and assignee).
@@ -67,6 +68,12 @@ or the **`conductor`** workflow skills.
   - **Conductor Conventions (if repo uses `conductor/`):** Inspect
     `conductor/` in the target repository for scoping, workflow, and
     verification conventions.
+- **Collaborating Agents (Pre-LGTM Critique Gate):**
+  - **`critizer-agent`:** Strictly read-only, fact-grounded critique agent
+    invoked automatically in Step 3 via `invoke_subagent` before requesting
+    user **LGTM**. Verifies technical feasibility, codebase reuse
+    opportunities, policy compliance (`AGENTS.md`, `conductor/`, `< 600`
+    line-delta PR limit), and scope completeness.
 
 --------------------------------------------------------------------------------
 
@@ -124,26 +131,52 @@ multiple reasonable designs:
 
 ### Step 3: Present Agreed Plan & Obtain User LGTM
 
-Once requirements are unambiguous, present a crisp, structured plan for review:
+Once requirements are unambiguous, draft, critique, and refine the plan before
+asking the user for **LGTM**:
 
-- **Goal & Target Repository:** Repository (`owner/repo`), project name,
-  module/package, and repo-relative file/directory paths.
-- **Requirements & Design Decisions:** Numbered functional requirements,
-  API/CLI/UI I/O contracts, edge cases, and existing repository utilities
-  checked.
-- **Proposed Issue Breakdown (Single or Multi-Part):**
-  - For small, cohesive work: a single issue scoped to `< 600` line-delta PR
-    guideline.
-  - For larger work: an ordered sequence (`Part-1`, `Part-2`, ..., `Part-N`)
-    where each part is independently testable, respects the `< 600` line-delta
-    PR guideline, and specifies inter-part dependencies.
-- **Verification Criteria:** Concrete test commands, linters, and CI checks
-  `conductor-agent` / `/conductor:review` should pass for each issue.
-- **Assumptions & Out of Scope:** Explicit boundaries agreed upon.
-
-Ask the user to review the plan and confirm with **LGTM** (or share revisions).
-If the user requests adjustments, update the plan and re-confirm until explicit
-**LGTM** is given. Do not ask about or execute issue creation before LGTM.
+1. **Draft the Structured Plan:**
+   - **Goal & Target Repository:** Repository (`owner/repo`), project name,
+     module/package, and repo-relative file/directory paths.
+   - **Requirements & Design Decisions:** Numbered functional requirements,
+     API/CLI/UI I/O contracts, edge cases, and existing repository utilities
+     checked.
+   - **Proposed Issue Breakdown (Single or Multi-Part):**
+     - For small, cohesive work: a single issue scoped to the `< 600`
+       line-delta PR guideline.
+     - For larger work: an ordered sequence (`Part-1`, `Part-2`, ..., `Part-N`)
+       where each part is independently testable, respects the `< 600`
+       line-delta PR guideline, and specifies inter-part dependencies.
+   - **Verification Criteria:** Concrete test commands, linters, and CI checks
+     `conductor-agent` / `/conductor:review` should pass for each issue.
+   - **Assumptions & Out of Scope:** Explicit boundaries agreed upon.
+2. **Automatically Invoke `critizer-agent`:**
+   - Invoke **`critizer-agent`** via `invoke_subagent` (`TypeName`:
+     `"critizer-agent"`, `Role`: `"Plan Critique Reviewer"`, `Workspace`:
+     `"inherit"`), supplying:
+     - The complete draft plan
+     - The target repository path
+     - Discovered policy/convention files (`AGENTS.md`, `.agents/AGENTS.md`,
+       `GEMINI.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `conductor/`, etc.)
+     - Known constraints and rules (including the `< 600` line-delta PR limit)
+     - The user's goal and non-goals
+3. **Resolve `🔴 Must Do` Blockers (Max 2 Critique Passes):**
+   - If `critizer-agent` returns `🔴 Must Do` blockers, revise the plan to
+     resolve objective technical or policy blockers grounded in the codebase (or
+     loop back to Step 2 via `ask_question` if resolving a blocker depends on
+     user preference).
+   - Re-run `critizer-agent` at most once (bounded to max 2 critique passes
+     total); surface any remaining unresolved blockers or trade-offs explicitly.
+4. **Surface Critique Execution Errors Transparently:**
+   - If `critizer-agent` fails to start due to a runtime/executor error, surface
+     the exact error to the user rather than silently skipping critique.
+5. **Present Refined Plan & Critizer Review Summary for LGTM:**
+   - Present the refined plan alongside a concise **Critizer Review Summary**
+     (Verdict, addressed/remaining `🔴 Must Do` items, and notable
+     `🟡 Good to Consider` / `🟢 Suggestions & Nits` items).
+   - Ask the user to review the plan and confirm with **LGTM** (or share
+     revisions). If the user requests adjustments, update the plan and
+     re-confirm until explicit **LGTM** is given. Do not ask about or execute
+     issue creation before LGTM.
 
 ### Step 4: Ask Where & How to Open the GitHub Issue(s)
 
