@@ -7,7 +7,7 @@ description: >-
   🟡 Good to Consider, and 🟢 Suggestions & Nits.
 subagent: true
 mainAgent: true
-model: inherit
+model: pro
 commandExecutionPolicy: auto
 inheritCustomizations: true
 inheritMcp: true
